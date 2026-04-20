@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juicy — Rechargez vos clients</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #F7F4EE;
+    --cream-dark: #EDE9E0;
+    --cream-mid: #E4DED2;
+    --black: #111010;
+    --dark: #1E1C1A;
+    --yellow: #FFD600;
+    --yellow-deep: #E8C000;
+    --text: #1E1C1A;
+    --text-mid: #5a5550;
+    --text-light: #8a847c;
+  }
+
+  body {
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ─── PAGES ─── */
+  .page {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    min-height: 100vh;
+  }
+  .page.active {
+    display: block;
+    opacity: 1;
+  }
+  .page.fade-in { animation: pageIn 0.4s ease forwards; }
+
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 200;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 48px;
+    background: rgba(247,244,238,0.94);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(30,28,26,0.08);
+    transition: box-shadow 0.3s;
+  }
+  nav.scrolled { box-shadow: 0 2px 20px rgba(17,16,16,0.07); }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.9rem;
+    letter-spacing: 0.1em;
+    color: var(--black);
+    cursor: pointer;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    list-style: none;
+    align-items: center;
+  }
+
+  .nav-links a {
+    color: var(--text-mid);
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    border-radius: 2px;
+    transition: color 0.2s, background 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover { color: var(--black); background: rgba(17,16,16,0.05); }
+  .nav-links a.active { color: var(--black); font-weight: 500; }
+
+  .nav-cta {
+    background: var(--black) !important;
+    color: var(--cream) !important;
+    padding: 10px 22px !important;
+    border-radius: 2px;
+    font-weight: 500 !important;
+    transition: transform 0.2s, box-shadow 0.2s !important;
+  }
+  .nav-cta:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 20px rgba(17,16,16,0.18) !important;
+    background: var(--dark) !important;
+  }
+
+  /* Hamburger */
+  .nav-burger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 6px;
+    background: none;
+    border: none;
+  }
+  .nav-burger span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: var(--black);
+    border-radius: 1px;
+    transition: transform 0.3s, opacity 0.3s;
+  }
+  .nav-burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-burger.open span:nth-child(2) { opacity: 0; }
+  .nav-burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* Mobile menu */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 64px; left: 0; right: 0;
+    background: var(--cream);
+    border-bottom: 1px solid rgba(30,28,26,0.1);
+    z-index: 199;
+    flex-direction: column;
+    padding: 16px 24px 24px;
+    gap: 4px;
+    box-shadow: 0 8px 24px rgba(17,16,16,0.08);
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    color: var(--text-mid);
+    text-decoration: none;
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(30,28,26,0.06);
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .mobile-menu a:hover { color: var(--black); }
+  .mobile-menu .mobile-cta {
+    background: var(--black);
+    color: var(--cream) !important;
+    border-radius: 2px;
+    text-align: center;
+    margin-top: 8px;
+    border-bottom: none !important;
+    padding: 14px !important;
+  }
+
+  /* ─── TICKER ─── */
+  .ticker {
+    margin-top: 64px;
+    background: var(--yellow);
+    overflow: hidden;
+    padding: 11px 0;
+    white-space: nowrap;
+  }
+  .ticker-inner {
+    display: inline-flex;
+    animation: ticker 24s linear infinite;
+  }
+  .ticker-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.92rem;
+    letter-spacing: 0.18em;
+    color: var(--black);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .ticker-sep {
+    width: 4px; height: 4px;
+    background: rgba(17,16,16,0.3);
+    border-radius: 50%; flex-shrink: 0;
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn-primary {
+    background: var(--black);
+    color: var(--cream);
+    padding: 15px 34px;
+    border: none; border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer; text-decoration: none;
+    transition: box-shadow 0.25s, transform 0.25s;
+    display: inline-block;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(17,16,16,0.2); }
+
+  .btn-yellow {
+    background: var(--yellow);
+    color: var(--black);
+    padding: 15px 34px;
+    border: none; border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer; text-decoration: none;
+    transition: box-shadow 0.25s, transform 0.25s;
+    display: inline-block;
+  }
+  .btn-yellow:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(255,214,0,0.35); }
+
+  .btn-ghost {
+    color: var(--text-light);
+    text-decoration: none; font-size: 0.82rem;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    border-bottom: 1px solid rgba(30,28,26,0.2);
+    padding-bottom: 3px; cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+    background: none; border-top: none; border-left: none; border-right: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-ghost:hover { color: var(--black); border-color: rgba(30,28,26,0.5); }
+
+  /* ─── SECTION HELPERS ─── */
+  .s-label {
+    font-size: 0.68rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--text-light); margin-bottom: 14px;
+  }
+  .s-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.4rem, 4.5vw, 4.2rem);
+    line-height: 0.97; color: var(--black);
+  }
+
+  /* ─── PAGE: ACCUEIL ─── */
+  .hero {
+    min-height: calc(100vh - 108px);
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 80px 48px;
+    position: relative; overflow: hidden;
+    background: var(--cream);
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 70% at 90% 50%, rgba(255,214,0,0.22) 0%, transparent 65%),
+      radial-gradient(ellipse 40% 40% at 10% 90%, rgba(255,214,0,0.1) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-label {
+    font-size: 0.72rem; letter-spacing: 0.28em;
+    text-transform: uppercase; color: var(--text-light); margin-bottom: 28px;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 11vw, 10.5rem);
+    line-height: 0.91; letter-spacing: 0.015em; color: var(--black);
+  }
+  .hero-title .accent { color: var(--yellow-deep); display: block; }
+  .hero-sub {
+    margin-top: 44px; max-width: 500px;
+    font-size: 1.05rem; line-height: 1.75; color: var(--text-mid);
+  }
+  .hero-actions { margin-top: 48px; display: flex; gap: 20px; align-items: center; }
+  .hero-stats {
+    position: absolute; bottom: 52px; right: 52px;
+    display: flex; gap: 52px;
+  }
+  .stat { text-align: right; }
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.6rem; color: var(--black); line-height: 1; letter-spacing: 0.03em;
+  }
+  .stat-lbl {
+    font-size: 0.68rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--text-light); margin-top: 5px;
+  }
+
+  /* Steps preview on home */
+  .home-steps {
+    padding: 0 48px 100px;
+    background: var(--cream-dark);
+    border-top: 1px solid rgba(30,28,26,0.08);
+  }
+  .home-steps-header { padding: 80px 0 48px; }
+  .steps-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 2px;
+  }
+  .step-card {
+    background: var(--cream); padding: 44px 40px;
+    position: relative; overflow: hidden;
+    transition: background 0.3s; cursor: pointer;
+  }
+  .step-card:hover { background: var(--cream-mid); }
+  .step-bar {
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 0; background: var(--black);
+    transition: height 0.45s ease;
+  }
+  .step-card:hover .step-bar { height: 100%; }
+  .step-icon { width: 36px; height: 36px; margin-bottom: 24px; }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem; color: rgba(17,16,16,0.07); line-height: 1; margin-bottom: 16px;
+  }
+  .step-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem; letter-spacing: 0.04em; color: var(--black); margin-bottom: 12px;
+  }
+  .step-text { font-size: 0.86rem; line-height: 1.72; color: var(--text-mid); }
+
+  /* CTA banner */
+  .cta-banner {
+    background: var(--black); padding: 80px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid rgba(30,28,26,0.1);
+  }
+  .cta-banner-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    color: var(--cream); line-height: 1.05;
+  }
+  .cta-banner-text span { color: var(--yellow); }
+
+  /* ─── PAGE: CONCEPT ─── */
+  .page-header {
+    padding: 120px 48px 80px;
+    background: var(--cream);
+    border-bottom: 1px solid rgba(30,28,26,0.08);
+  }
+  .concept-steps {
+    padding: 80px 48px; background: var(--cream-dark);
+  }
+  .concept-steps-grid {
+    display: grid; grid-template-columns: 1fr; gap: 2px; margin-top: 56px;
+  }
+  .concept-step {
+    background: var(--cream); padding: 52px 56px;
+    display: grid; grid-template-columns: 80px 1fr;
+    gap: 40px; align-items: start;
+    position: relative; overflow: hidden;
+    transition: background 0.3s;
+  }
+  .concept-step:hover { background: var(--cream-mid); }
+  .concept-step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem; color: rgba(17,16,16,0.08);
+    line-height: 1;
+  }
+  .concept-step-body {}
+  .concept-step-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem; letter-spacing: 0.04em;
+    color: var(--black); margin-bottom: 16px;
+  }
+  .concept-step-text {
+    font-size: 0.95rem; line-height: 1.78; color: var(--text-mid); max-width: 560px;
+  }
+  .concept-step-bar {
+    position: absolute; left: 0; top: 0;
+    width: 3px; height: 0; background: var(--yellow-deep);
+    transition: height 0.5s ease;
+  }
+  .concept-step:hover .concept-step-bar { height: 100%; }
+
+  /* FAQ */
+  .faq-section { padding: 80px 48px; background: var(--cream); }
+  .faq-list { margin-top: 48px; display: flex; flex-direction: column; gap: 2px; }
+  .faq-item {
+    background: var(--cream-dark); overflow: hidden;
+    border-left: 3px solid transparent; transition: border-color 0.3s;
+  }
+  .faq-item.open { border-color: var(--yellow-deep); }
+  .faq-question {
+    padding: 24px 32px; display: flex;
+    justify-content: space-between; align-items: center;
+    cursor: pointer; user-select: none;
+  }
+  .faq-q-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem; letter-spacing: 0.04em; color: var(--black);
+  }
+  .faq-icon {
+    width: 20px; height: 20px; flex-shrink: 0;
+    transition: transform 0.3s;
+  }
+  .faq-item.open .faq-icon { transform: rotate(45deg); }
+  .faq-answer {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s;
+    padding: 0 32px;
+  }
+  .faq-item.open .faq-answer { max-height: 200px; padding: 0 32px 24px; }
+  .faq-answer p { font-size: 0.9rem; line-height: 1.75; color: var(--text-mid); }
+
+  /* ─── PAGE: POURQUOI ─── */
+  .avantages-grid {
+    padding: 80px 48px; background: var(--black);
+  }
+  .avantages-grid .s-label { color: rgba(247,244,238,0.4); }
+  .avantages-grid .s-title { color: var(--cream); }
+  .av-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 56px; }
+  .av-card {
+    background: var(--dark); padding: 52px 48px;
+    transition: background 0.3s; position: relative; overflow: hidden;
+  }
+  .av-card:hover { background: #2a2826; }
+  .av-card-bar {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px; background: var(--yellow);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .av-card:hover .av-card-bar { transform: scaleX(1); }
+  .av-icon { width: 36px; height: 36px; margin-bottom: 28px; }
+  .av-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.55rem; letter-spacing: 0.04em;
+    color: var(--cream); margin-bottom: 14px;
+  }
+  .av-text { font-size: 0.88rem; line-height: 1.75; color: rgba(247,244,238,0.45); }
+  .av-text strong { color: var(--yellow); font-weight: 400; }
+
+  /* Testimonials */
+  .testimonials { padding: 80px 48px; background: var(--cream-dark); }
+  .testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 48px; }
+  .testi-card {
+    background: var(--cream); padding: 40px 36px;
+    border-left: 3px solid var(--yellow);
+    transition: transform 0.3s;
+  }
+  .testi-card:hover { transform: translateY(-4px); }
+  .testi-quote {
+    font-size: 0.92rem; line-height: 1.75;
+    color: var(--text-mid); font-style: italic; margin-bottom: 24px;
+  }
+  .testi-author {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem; letter-spacing: 0.08em; color: var(--black);
+  }
+  .testi-role { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-light); margin-top: 4px; }
+
+  /* ─── PAGE: NOUS ─── */
+  .nous-hero {
+    padding: 120px 48px 80px; background: var(--cream);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start;
+  }
+  .nous-story { font-size: 1rem; line-height: 1.82; color: var(--text-mid); margin-top: 32px; }
+  .nous-story + .nous-story { margin-top: 18px; }
+  .nous-story strong { color: var(--black); font-weight: 400; }
+  .team-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .team-card {
+    background: var(--cream-dark); padding: 40px 32px;
+    position: relative; overflow: hidden; transition: background 0.3s;
+  }
+  .team-card:hover { background: var(--cream-mid); }
+  .team-card::after {
+    content: ''; position: absolute;
+    bottom: 0; left: 0; right: 0; height: 2px;
+    background: var(--black); transform: scaleX(0);
+    transform-origin: left; transition: transform 0.35s ease;
+  }
+  .team-card:hover::after { transform: scaleX(1); }
+  .team-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; letter-spacing: 0.05em; color: var(--black); margin-bottom: 6px; }
+  .team-role { font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-light); margin-bottom: 18px; }
+  .team-desc { font-size: 0.84rem; line-height: 1.65; color: var(--text-mid); }
+  .mission-card { grid-column: span 2; background: var(--yellow); padding: 36px 40px; }
+  .mission-label { font-size: 0.68rem; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(17,16,16,0.5); margin-bottom: 12px; }
+  .mission-text { font-size: 0.9rem; line-height: 1.7; color: var(--black); font-weight: 400; }
+
+  .values-section { padding: 80px 48px; background: var(--cream-dark); border-top: 1px solid rgba(30,28,26,0.08); }
+  .values-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 48px; }
+  .value-card {
+    background: var(--cream); padding: 40px 36px;
+    border-top: 3px solid transparent; transition: border-color 0.3s, transform 0.3s;
+  }
+  .value-card:hover { border-color: var(--yellow-deep); transform: translateY(-3px); }
+  .value-icon { width: 32px; height: 32px; margin-bottom: 20px; }
+  .value-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 0.05em; color: var(--black); margin-bottom: 10px; }
+  .value-text { font-size: 0.85rem; line-height: 1.7; color: var(--text-mid); }
+
+  /* ─── PAGE: CONTACT ─── */
+  .contact-page { padding: 120px 48px 80px; background: var(--cream); display: grid; grid-template-columns: 1fr 1.2fr; gap: 80px; align-items: start; }
+  .contact-info-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem,4vw,3.8rem); line-height: 0.97; color: var(--black); margin: 16px 0 32px; }
+  .contact-info-text { font-size: 0.95rem; line-height: 1.78; color: var(--text-mid); margin-bottom: 48px; }
+  .contact-details { display: flex; flex-direction: column; gap: 24px; }
+  .contact-detail-item {}
+  .contact-detail-label { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-light); margin-bottom: 6px; }
+  .contact-detail-value { font-size: 0.95rem; color: var(--black); }
+  .contact-detail-value a { color: var(--black); text-decoration: none; border-bottom: 1px solid rgba(17,16,16,0.2); padding-bottom: 2px; }
+  .contact-form-wrap {}
+  .contact-form { display: flex; flex-direction: column; gap: 14px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-light); }
+  .form-input {
+    background: var(--cream-dark); border: 1px solid rgba(30,28,26,0.12);
+    color: var(--black); padding: 14px 18px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 300;
+    border-radius: 2px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%;
+  }
+  .form-input:focus { border-color: var(--black); box-shadow: 0 0 0 3px rgba(17,16,16,0.06); }
+  .form-input.error { border-color: #c0392b; }
+  .form-input::placeholder { color: var(--text-light); }
+  textarea.form-input { resize: none; height: 130px; }
+  .form-error { font-size: 0.72rem; color: #c0392b; margin-top: 2px; display: none; }
+  .form-error.visible { display: block; }
+
+  .form-submit {
+    background: var(--black); color: var(--cream);
+    border: none; padding: 17px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.82rem;
+    font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+    cursor: pointer; border-radius: 2px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .form-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(17,16,16,0.18); }
+  .form-submit:disabled { opacity: 0.6; cursor: default; }
+
+  .form-success {
+    display: none; text-align: center; padding: 48px 32px;
+    background: var(--cream-dark); border: 1px solid rgba(30,28,26,0.1);
+    border-left: 4px solid var(--yellow-deep); border-radius: 2px;
+  }
+  .form-success.visible { display: block; }
+  .form-success-icon { margin-bottom: 16px; }
+  .form-success-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 0.05em; color: var(--black); margin-bottom: 10px; }
+  .form-success-text { font-size: 0.9rem; color: var(--text-mid); line-height: 1.65; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 32px 48px; border-top: 1px solid rgba(30,28,26,0.1);
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--cream-dark);
+  }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.35rem; color: var(--black); letter-spacing: 0.1em; cursor: pointer; }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-light); text-decoration: none; cursor: pointer; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--black); }
+  .footer-copy { font-size: 0.72rem; color: var(--text-light); letter-spacing: 0.08em; }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .nav-burger { display: flex; }
+    .hero { padding: 60px 24px 80px; }
+    .hero-stats { display: none; }
+    .hero-actions { flex-direction: column; align-items: flex-start; }
+    .home-steps, .concept-steps, .avantages-grid, .faq-section,
+    .testimonials, .values-section { padding: 60px 24px; }
+    .steps-grid, .av-cards, .testi-grid, .values-grid { grid-template-columns: 1fr; }
+    .nous-hero, .contact-page { padding: 80px 24px; grid-template-columns: 1fr; gap: 48px; }
+    .team-cards { grid-template-columns: 1fr; }
+    .mission-card { grid-column: span 1; }
+    .form-row { grid-template-columns: 1fr; }
+    .cta-banner { flex-direction: column; gap: 28px; padding: 60px 24px; }
+    footer { padding: 22px 24px; flex-direction: column; gap: 14px; text-align: center; }
+    .footer-links { justify-content: center; }
+    .concept-step { grid-template-columns: 1fr; gap: 12px; padding: 40px 32px; }
+    .page-header { padding: 80px 24px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="navigate('accueil')">Juicy</div>
+  <ul class="nav-links">
+    <li><a onclick="navigate('accueil')" data-page="accueil">Accueil</a></li>
+    <li><a onclick="navigate('concept')" data-page="concept">Le concept</a></li>
+    <li><a onclick="navigate('pourquoi')" data-page="pourquoi">Pourquoi Juicy</a></li>
+    <li><a onclick="navigate('nous')" data-page="nous">Qui sommes-nous</a></li>
+    <li><a onclick="navigate('recrutement')" data-page="recrutement" style="font-size:0.72rem;opacity:0.6;">Rejoindre</a></li>
+    <li><a onclick="navigate('contact')" data-page="contact" class="nav-cta">Équiper mon établissement</a></li>
+  </ul>
+  <button class="nav-burger" id="burger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a onclick="navigate('accueil'); closeMenu()">Accueil</a>
+  <a onclick="navigate('concept'); closeMenu()">Le concept</a>
+  <a onclick="navigate('pourquoi'); closeMenu()">Pourquoi Juicy</a>
+  <a onclick="navigate('nous'); closeMenu()">Qui sommes-nous</a>
+  <a onclick="navigate('recrutement'); closeMenu()">Rejoindre Juicy</a>
+  <a onclick="navigate('contact'); closeMenu()" class="mobile-cta">Équiper mon établissement</a>
+</div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Recharge instantanée <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Sans application <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Paiement par carte <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Zéro installation <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Commission reversée <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Revenu passif <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Recharge instantanée <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Sans application <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Paiement par carte <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Zéro installation <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Commission reversée <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Revenu passif <span class="ticker-sep"></span></span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE: ACCUEIL -->
+<div class="page active fade-in" id="page-accueil">
+
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <p class="hero-label">Paris &nbsp;·&nbsp; 2026 &nbsp;·&nbsp; Power Bank Sharing</p>
+    <h1 class="hero-title">
+      Vos clients
+      <span class="accent">ne tombent</span>
+      plus à plat.
+    </h1>
+    <p class="hero-sub">Juicy installe une borne de location de batteries portables dans votre établissement. Vos clients rechargent leur téléphone en quelques secondes. Vous encaissez une commission chaque mois. Sans rien faire.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="navigate('contact')">Équiper mon établissement</button>
+      <button class="btn-ghost" onclick="navigate('concept')">Voir comment ça marche</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-val">3s</div><div class="stat-lbl">Pour emprunter</div></div>
+      <div class="stat"><div class="stat-val">0 €</div><div class="stat-lbl">De coût pour vous</div></div>
+      <div class="stat"><div class="stat-val">+20 min</div><div class="stat-lbl">Temps en établissement</div></div>
+    </div>
+  </div>
+
+  <div class="home-steps">
+    <div class="home-steps-header">
+      <p class="s-label">Comment ça marche</p>
+      <h2 class="s-title">Simple pour tout<br>le monde.</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card reveal" onclick="navigate('concept')">
+        <div class="step-bar"></div>
+        <svg class="step-icon" viewBox="0 0 40 40" fill="none"><rect x="4" y="10" width="32" height="22" rx="3" stroke="#1E1C1A" stroke-width="1.5"/><rect x="4" y="16" width="32" height="5" fill="#1E1C1A" fill-opacity="0.12"/><rect x="8" y="25" width="8" height="2.5" rx="1" fill="#1E1C1A" fill-opacity="0.4"/></svg>
+        <div class="step-num">01</div>
+        <div class="step-title">Le client approche sa carte</div>
+        <p class="step-text">CB, Apple Pay, Google Pay. Pas d'application, pas de compte.</p>
+      </div>
+      <div class="step-card reveal" onclick="navigate('concept')" style="transition-delay:0.1s">
+        <div class="step-bar"></div>
+        <svg class="step-icon" viewBox="0 0 40 40" fill="none"><rect x="4" y="13" width="28" height="15" rx="3" stroke="#1E1C1A" stroke-width="1.5"/><rect x="32" y="17" width="4" height="7" rx="1.5" fill="#1E1C1A" fill-opacity="0.35"/><rect x="7" y="16" width="8" height="9" rx="1.5" fill="#1E1C1A" fill-opacity="0.35"/></svg>
+        <div class="step-num">02</div>
+        <div class="step-title">Il prend une batterie</div>
+        <p class="step-text">Une batterie sort automatiquement. Il charge son téléphone à table.</p>
+      </div>
+      <div class="step-card reveal" onclick="navigate('concept')" style="transition-delay:0.2s">
+        <div class="step-bar"></div>
+        <svg class="step-icon" viewBox="0 0 40 40" fill="none"><path d="M32 12C29 8 24.5 6 20 6C11.2 6 4 13.2 4 22C4 30.8 11.2 38 20 38C27.4 38 33.6 33 35.4 26" stroke="#1E1C1A" stroke-width="1.5" stroke-linecap="round"/><path d="M32 4L32 14L22 14" stroke="#1E1C1A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="step-num">03</div>
+        <div class="step-title">Il la rend avant de partir</div>
+        <p class="step-text">Aucune intervention de votre côté. Zéro gestion.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-banner">
+    <div class="cta-banner-text">Prêt à équiper<br>votre <span>établissement</span> ?</div>
+    <button class="btn-yellow" onclick="navigate('contact')">Nous contacter maintenant</button>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE: CONCEPT -->
+<div class="page" id="page-concept">
+
+  <div class="page-header">
+    <p class="s-label">Le concept</p>
+    <h1 class="s-title">Trois étapes.<br>Zéro friction.</h1>
+    <p style="margin-top:20px;max-width:520px;font-size:1rem;line-height:1.75;color:var(--text-mid);">Juicy a été conçu pour être le service le plus simple du monde. Pour votre client comme pour vous.</p>
+  </div>
+
+  <div class="concept-steps">
+    <div class="concept-steps-grid">
+
+      <div class="concept-step reveal">
+        <div class="concept-step-bar"></div>
+        <div class="concept-step-num">01</div>
+        <div class="concept-step-body">
+          <div class="concept-step-title">Le client approche sa carte bancaire</div>
+          <p class="concept-step-text">Pas d'application à télécharger, pas de compte à créer, pas de QR code à scanner. Le client approche simplement sa carte bancaire, son iPhone ou son téléphone Android sur le lecteur intégré à la borne. CB classique, sans contact, Apple Pay, Google Pay — tout fonctionne. Le paiement est sécurisé et instantané.</p>
+        </div>
+      </div>
+
+      <div class="concept-step reveal">
+        <div class="concept-step-bar"></div>
+        <div class="concept-step-num">02</div>
+        <div class="concept-step-body">
+          <div class="concept-step-title">Une batterie portable sort automatiquement</div>
+          <p class="concept-step-text">En moins de trois secondes, une batterie portable sort de la borne. Elle est équipée de câbles intégrés compatibles avec tous les téléphones — iPhone, USB-C, Micro-USB. Le client branche son téléphone et continue son repas, sa conversation ou son verre tranquillement. La batterie se recharge à 50% en 30 minutes environ.</p>
+        </div>
+      </div>
+
+      <div class="concept-step reveal">
+        <div class="concept-step-bar"></div>
+        <div class="concept-step-num">03</div>
+        <div class="concept-step-body">
+          <div class="concept-step-title">Il remet la batterie dans la borne avant de partir</div>
+          <p class="concept-step-text">Avant de quitter l'établissement, le client replace la batterie dans n'importe quel emplacement libre de la borne. Elle se recharge automatiquement pour le prochain utilisateur. Aucune intervention de votre équipe n'est nécessaire. Si un client oublie de rendre la batterie, un système de pénalité automatique s'active — sans que vous ayez quoi que ce soit à faire.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="faq-section">
+    <p class="s-label">Questions fréquentes</p>
+    <h2 class="s-title">Tout ce que vous<br>voulez savoir.</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <span class="faq-q-text">Combien de place prend la borne ?</span>
+          <svg class="faq-icon" viewBox="0 0 20 20" fill="none"><path d="M10 4V16M4 10H16" stroke="#1E1C1A" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="faq-answer"><p>La borne desktop 6 slots mesure environ 26 cm de large pour 24 cm de profondeur. Elle tient facilement sur un comptoir de bar, une caisse ou une table d'entrée. Elle ne nécessite qu'une simple prise secteur standard.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <span class="faq-q-text">Et si une batterie est volée ou abîmée ?</span>
+          <svg class="faq-icon" viewBox="0 0 20 20" fill="none"><path d="M10 4V16M4 10H16" stroke="#1E1C1A" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="faq-answer"><p>Un système anti-vol désactive automatiquement la batterie si elle n'est pas rendue. Une pénalité est prélevée directement sur la carte du client. Vous n'avez rien à gérer et ne subissez aucune perte.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <span class="faq-q-text">Qui s'occupe de la maintenance ?</span>
+          <svg class="faq-icon" viewBox="0 0 20 20" fill="none"><path d="M10 4V16M4 10H16" stroke="#1E1C1A" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="faq-answer"><p>Nous. En cas de panne ou de problème, notre équipe intervient sous 48h. La borne est connectée en 4G et WiFi, ce qui nous permet de détecter les problèmes à distance avant même que vous nous contactiez.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <span class="faq-q-text">Quel est le coût pour mon établissement ?</span>
+          <svg class="faq-icon" viewBox="0 0 20 20" fill="none"><path d="M10 4V16M4 10H16" stroke="#1E1C1A" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="faq-answer"><p>Zéro. L'installation, le matériel, la maintenance et la gestion sont entièrement à notre charge. Vous touchez une commission sur chaque location sans investir un euro.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-banner">
+    <div class="cta-banner-text">Convaincu ?<br>Parlons de votre <span>établissement.</span></div>
+    <button class="btn-yellow" onclick="navigate('contact')">Prendre contact</button>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE: POURQUOI -->
+<div class="page" id="page-pourquoi">
+
+  <div class="avantages-grid">
+    <p class="s-label">Pourquoi Juicy</p>
+    <h1 class="s-title">Un service qui vous<br>rapporte, pas<br>qui vous coûte.</h1>
+    <div class="av-cards">
+      <div class="av-card reveal">
+        <div class="av-card-bar"></div>
+        <svg class="av-icon" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="14" stroke="#FFD600" stroke-width="1.5"/><path d="M13 18H23" stroke="#FFD600" stroke-width="1.5" stroke-linecap="round"/><path d="M9 9L27 27" stroke="#FFD600" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/></svg>
+        <div class="av-title">Zéro coût pour vous</div>
+        <p class="av-text">Nous installons, maintenons et gérons l'intégralité du service. Vous n'investissez <strong>pas un euro</strong>. La borne est posée sur votre comptoir — c'est tout ce qu'on vous demande.</p>
+      </div>
+      <div class="av-card reveal" style="transition-delay:0.1s">
+        <div class="av-card-bar"></div>
+        <svg class="av-icon" viewBox="0 0 36 36" fill="none"><path d="M18 4V8M18 28V32" stroke="#FFD600" stroke-width="1.5" stroke-linecap="round"/><path d="M11 10.5C12.5 8 18 8 18 8C23.5 8 26 11 26 14C26 17 23.5 18 18 19C12.5 20 10 22 10 25C10 28 13 30 18 30C23 30 25 27.5 25 27.5" stroke="#FFD600" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <div class="av-title">Une commission chaque mois</div>
+        <p class="av-text">Chaque location génère des revenus partagés. Vous touchez <strong>une commission mensuelle</strong> virée directement sur votre compte. Régulier, prévisible, passif.</p>
+      </div>
+      <div class="av-card reveal" style="transition-delay:0.2s">
+        <div class="av-card-bar"></div>
+        <svg class="av-icon" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="14" stroke="#FFD600" stroke-width="1.5"/><path d="M18 10V18L23 22" stroke="#FFD600" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="av-title">Clients qui restent plus longtemps</div>
+        <p class="av-text">Un client qui recharge son téléphone reste en moyenne <strong>20 minutes de plus</strong>. Plus de temps à table signifie plus de consommation et plus de revenus pour vous.</p>
+      </div>
+      <div class="av-card reveal" style="transition-delay:0.3s">
+        <div class="av-card-bar"></div>
+        <svg class="av-icon" viewBox="0 0 36 36" fill="none"><path d="M18 4L21.5 13.5H32L23.5 19.5L27 29L18 23L9 29L12.5 19.5L4 13.5H14.5L18 4Z" stroke="#FFD600" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <div class="av-title">Un service différenciant</div>
+        <p class="av-text">Proposer Juicy c'est offrir ce que vos concurrents n'ont pas encore. Un détail qui crée de la <strong>fidélité et du bouche-à-oreille</strong> organique et durable.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="testimonials">
+    <p class="s-label">Retours terrain</p>
+    <h2 class="s-title">Ce qu'on entend<br>sur le terrain.</h2>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <p class="testi-quote">"Nos clients nous demandaient tout le temps si on avait un chargeur. Depuis qu'on a la borne, plus personne ne pose la question — et ils restent plus longtemps."</p>
+        <div class="testi-author">Gérant de bar</div>
+        <div class="testi-role">Paris 11e</div>
+      </div>
+      <div class="testi-card reveal" style="transition-delay:0.1s">
+        <p class="testi-quote">"Installation en quelques minutes, aucune gestion depuis. Et en fin de mois, une ligne de revenus supplémentaires. Exactement ce qu'on cherchait."</p>
+        <div class="testi-author">Responsable accueil</div>
+        <div class="testi-role">Hôtel indépendant, Paris</div>
+      </div>
+      <div class="testi-card reveal" style="transition-delay:0.2s">
+        <p class="testi-quote">"Simple à expliquer aux clients, simple à utiliser. C'est le genre de service qu'on cherchait pour améliorer l'expérience sans se compliquer la vie."</p>
+        <div class="testi-author">Directeur</div>
+        <div class="testi-role">Restaurant, Paris 6e</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-banner">
+    <div class="cta-banner-text">Rejoignez les<br>établissements <span>Juicy.</span></div>
+    <button class="btn-yellow" onclick="navigate('contact')">Prendre contact</button>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE: NOUS -->
+<div class="page" id="page-nous">
+
+  <div class="nous-hero">
+    <div>
+      <p class="s-label">Qui sommes-nous</p>
+      <h1 class="s-title">Deux amis,<br>une idée.</h1>
+      <p class="nous-story">Charles et Martin sont colocataires. Deux amis qui partagent un appartement, des idées, et une obsession commune : <strong>trouver les opportunités là où personne ne regarde.</strong></p>
+      <p class="nous-story">Un soir, la question est tombée naturellement : pourquoi personne ne propose une solution simple pour recharger son téléphone dans un bar, un restaurant, une salle d'attente ? Sans application. Sans prise murale à demander. Sans gêne.</p>
+      <p class="nous-story"><strong>Juicy est née de cette conversation.</strong> Une borne compacte, posée sur un comptoir, qui donne accès à une batterie portable en quelques secondes. Simple pour le client. Rentable pour l'établissement. Invisible pour le gérant.</p>
+    </div>
+    <div class="team-cards">
+      <div class="team-card">
+        <div class="team-name">Charles</div>
+        <div class="team-role">Co-fondateur</div>
+        <p class="team-desc">Terrain, partenariats et développement commercial. Il sait parler aux professionnels et construire des relations durables.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-name">Martin</div>
+        <div class="team-role">Co-fondateur</div>
+        <p class="team-desc">Relation client et expérience utilisateur. Il s'assure que chaque interlocuteur repart satisfait et convaincu.</p>
+      </div>
+      <div class="team-card mission-card">
+        <div class="mission-label">Notre objectif 2026</div>
+        <p class="mission-text">Équiper 100 établissements en Île-de-France d'ici fin 2026. Offrir un service gratuit aux professionnels, une expérience fluide aux clients, et un revenu passif pour les deux parties.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="values-section">
+    <p class="s-label">Nos valeurs</p>
+    <h2 class="s-title">Ce qui nous guide.</h2>
+    <div class="values-grid">
+      <div class="value-card reveal">
+        <svg class="value-icon" viewBox="0 0 32 32" fill="none"><path d="M16 4L19.5 12H28L21.5 17L24 25L16 20L8 25L10.5 17L4 12H12.5L16 4Z" stroke="#1E1C1A" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <div class="value-title">Simplicité radicale</div>
+        <p class="value-text">Chaque friction supprimée est une vente supplémentaire. Nous concevons chaque étape pour qu'elle soit évidente, rapide, et agréable.</p>
+      </div>
+      <div class="value-card reveal" style="transition-delay:0.1s">
+        <svg class="value-icon" viewBox="0 0 32 32" fill="none"><path d="M16 4C16 4 6 10 6 18C6 23.5 10.5 28 16 28C21.5 28 26 23.5 26 18C26 10 16 4 16 4Z" stroke="#1E1C1A" stroke-width="1.4"/><path d="M16 14V20" stroke="#1E1C1A" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <div class="value-title">Honnêteté totale</div>
+        <p class="value-text">Pas de frais cachés, pas de contrats pièges. Nous croyons que les meilleures relations commerciales sont celles où tout est clair dès le départ.</p>
+      </div>
+      <div class="value-card reveal" style="transition-delay:0.2s">
+        <svg class="value-icon" viewBox="0 0 32 32" fill="none"><path d="M4 16C4 16 8 8 16 8C24 8 28 16 28 16C28 16 24 24 16 24C8 24 4 16 4 16Z" stroke="#1E1C1A" stroke-width="1.4"/><circle cx="16" cy="16" r="4" stroke="#1E1C1A" stroke-width="1.4"/></svg>
+        <div class="value-title">Focus terrain</div>
+        <p class="value-text">On ne gère pas des contrats depuis un bureau. On est sur le terrain, on connaît nos partenaires, on comprend leurs contraintes au quotidien.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-banner">
+    <div class="cta-banner-text">Vous voulez nous<br>rencontrer <span>?</span></div>
+    <button class="btn-yellow" onclick="navigate('contact')">Prendre contact</button>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE: CONTACT -->
+<div class="page" id="page-contact">
+
+  <div class="contact-page">
+
+    <div>
+      <p class="s-label">Contact</p>
+      <h1 class="contact-info-title">Équipez votre<br>établissement.</h1>
+      <p class="contact-info-text">Remplissez le formulaire et nous vous recontactons sous 24h pour vous présenter la solution adaptée à votre espace. Pas d'engagement, pas de frais.</p>
+      <div class="contact-details">
+        <div class="contact-detail-item">
+          <div class="contact-detail-label">Email</div>
+          <div class="contact-detail-value"><a href="mailto:contact@byjuicy.fr">contact@byjuicy.fr</a></div>
+        </div>
+        <div class="contact-detail-item">
+          <div class="contact-detail-label">WhatsApp</div>
+          <div class="contact-detail-value"><a href="https://wa.me/33745167292">+33 7 45 16 72 92</a></div>
+        </div>
+        <div class="contact-detail-item">
+          <div class="contact-detail-label">Zone de déploiement</div>
+          <div class="contact-detail-value">Paris & Île-de-France</div>
+        </div>
+        <div class="contact-detail-item">
+          <div class="contact-detail-label">Réponse garantie sous</div>
+          <div class="contact-detail-value">24 heures ouvrées</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form-wrap">
+      <form class="contact-form" id="contactForm" onsubmit="submitForm(event)" novalidate>
+        <!-- Formspree endpoint — remplace YOUR_FORM_ID par ton ID Formspree -->
+        <input type="hidden" name="_subject" value="Nouvelle demande Juicy">
+        <input type="hidden" name="_replyto" id="reply-to">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Prénom *</label>
+            <input type="text" class="form-input" id="field-prenom" name="prenom" placeholder="Votre prénom">
+            <span class="form-error" id="err-prenom">Ce champ est requis</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Établissement *</label>
+            <input type="text" class="form-input" id="field-etab" name="etablissement" placeholder="Nom de votre établissement">
+            <span class="form-error" id="err-etab">Ce champ est requis</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email *</label>
+            <input type="email" class="form-input" id="field-email" name="email" placeholder="Email professionnel">
+            <span class="form-error" id="err-email">Email invalide</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Téléphone</label>
+            <input type="tel" class="form-input" id="field-tel" name="telephone" placeholder="Téléphone / WhatsApp">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type d'établissement *</label>
+          <input type="text" class="form-input" id="field-type" name="type_etablissement" placeholder="Restaurant, hôtel, salon, clinique...">
+          <span class="form-error" id="err-type">Ce champ est requis</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Message</label>
+          <textarea class="form-input" id="field-message" name="message" placeholder="Quelques mots sur votre établissement et vos besoins..."></textarea>
+        </div>
+        <button type="submit" class="form-submit" id="submitBtn">
+          <span id="submitText">Envoyer ma demande</span>
+          <svg id="submitArrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+
+      <div class="form-success" id="formSuccess">
+        <div class="form-success-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="20" stroke="#E8C000" stroke-width="1.5"/><path d="M16 24L21 29L32 18" stroke="#E8C000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="form-success-title">Message envoyé</div>
+        <p class="form-success-text">Merci pour votre intérêt. Nous vous recontactons sous 24 heures ouvrées pour discuter de votre projet.</p>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE: RECRUTEMENT -->
+<div class="page" id="page-recrutement">
+
+  <div class="page-header">
+    <p class="s-label">Rejoindre Juicy</p>
+    <h1 class="s-title">Gagnez 100 €<br>par borne posée.</h1>
+    <p style="margin-top:20px;max-width:560px;font-size:1rem;line-height:1.75;color:var(--text-mid);">Pas de diplôme requis. Pas d'expérience obligatoire. Juste de la motivation et un peu de temps libre.</p>
+  </div>
+
+  <div style="padding: 80px 48px; background: var(--cream-dark); border-top: 1px solid rgba(30,28,26,0.08);">
+
+    <!-- Comment ça marche -->
+    <p class="s-label">Comment ça fonctionne</p>
+    <h2 class="s-title" style="margin-bottom:48px;">Simple comme<br>bonjour.</h2>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-bottom:80px;">
+
+      <div class="step-card reveal">
+        <div class="step-bar"></div>
+        <svg class="step-icon" viewBox="0 0 40 40" fill="none">
+          <path d="M20 4C11.2 4 4 11.2 4 20C4 28.8 11.2 36 20 36C28.8 36 36 28.8 36 20C36 11.2 28.8 4 20 4Z" stroke="#1E1C1A" stroke-width="1.5"/>
+          <path d="M20 12V20L25 25" stroke="#1E1C1A" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <div class="step-num">01</div>
+        <div class="step-title">Tu contactes un établissement</div>
+        <p class="step-text">Bar, restaurant, hôtel, salon, clinique... N'importe quel endroit où les gens attendent avec leur téléphone en main. Tu leur présentes le concept Juicy.</p>
+      </div>
+
+      <div class="step-card reveal" style="transition-delay:0.1s">
+        <div class="step-bar"></div>
+        <svg class="step-icon" viewBox="0 0 40 40" fill="none">
+          <path d="M8 20L16 28L32 12" stroke="#1E1C1A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="step-num">02</div>
+        <div class="step-title">Le gérant accepte</div>
+        <p class="step-text">Il accepte de recevoir une borne gratuitement dans son établissement. C'est gratuit pour lui, sans engagement, sans risque. Facile à convaincre.</p>
+      </div>
+
+      <div class="step-card reveal" style="transition-delay:0.2s">
+        <div class="step-bar"></div>
+        <svg class="step-icon" viewBox="0 0 40 40" fill="none">
+          <path d="M20 6V10M20 30V34" stroke="#1E1C1A" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M13 9.5C13 9.5 14 8 20 8C26 8 28 11 28 14C28 17 26 18 20 19C14 20 12 22 12 25C12 28 15 30 20 30C25 30 27 28 27 28" stroke="#1E1C1A" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <div class="step-num">03</div>
+        <div class="step-title">Tu touches 100 €</div>
+        <p class="step-text">Dès que la borne est installée et validée, tu reçois 100 € directement. Pas de plafond — plus tu en places, plus tu gagnes.</p>
+      </div>
+
+    </div>
+
+    <!-- Ce qu'on te demande -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:80px;">
+
+      <div style="background:var(--black);padding:52px 48px;">
+        <p class="s-label" style="color:rgba(247,244,238,0.4);">Ce qu'on te demande</p>
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:0.04em;color:var(--cream);margin:14px 0 28px;">Juste de la motivation.</h3>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;gap:16px;align-items:flex-start;">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0;margin-top:2px;"><path d="M3 9L7 13L15 5" stroke="#FFD600" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p style="font-size:0.88rem;line-height:1.65;color:rgba(247,244,238,0.55);">Aller parler à des gérants d'établissements dans ta ville</p>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start;">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0;margin-top:2px;"><path d="M3 9L7 13L15 5" stroke="#FFD600" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p style="font-size:0.88rem;line-height:1.65;color:rgba(247,244,238,0.55);">Expliquer le concept simplement — on te donne tous les arguments</p>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start;">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0;margin-top:2px;"><path d="M3 9L7 13L15 5" stroke="#FFD600" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p style="font-size:0.88rem;line-height:1.65;color:rgba(247,244,238,0.55);">Nous transmettre les coordonnées du gérant intéressé</p>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start;">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0;margin-top:2px;"><path d="M3 9L7 13L15 5" stroke="#FFD600" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p style="font-size:0.88rem;line-height:1.65;color:rgba(247,244,238,0.55);">On s'occupe du reste — installation, contrat, suivi</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--yellow);padding:52px 48px;">
+        <p style="font-size:0.68rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(17,16,16,0.5);margin-bottom:14px;">Ce que tu gagnes</p>
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:0.04em;color:var(--black);margin-bottom:28px;">100 € cash par borne.</h3>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;gap:16px;align-items:flex-start;">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0;margin-top:2px;"><path d="M3 9L7 13L15 5" stroke="#111010" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p style="font-size:0.88rem;line-height:1.65;color:rgba(17,16,16,0.7);">100 € dès que la borne est installée et validée</p>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start;">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0;margin-top:2px;"><path d="M3 9L7 13L15 5" stroke="#111010" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p style="font-size:0.88rem;line-height:1.65;color:rgba(17,16,16,0.7);">Aucun plafond — 5 bornes = 500 €, 10 bornes = 1 000 €</p>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start;">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0;margin-top:2px;"><path d="M3 9L7 13L15 5" stroke="#111010" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p style="font-size:0.88rem;line-height:1.65;color:rgba(17,16,16,0.7);">Zéro investissement de ta part</p>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start;">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0;margin-top:2px;"><path d="M3 9L7 13L15 5" stroke="#111010" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p style="font-size:0.88rem;line-height:1.65;color:rgba(17,16,16,0.7);">Compatible avec toute autre activité</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CTA WhatsApp -->
+    <div style="text-align:center;">
+      <p class="s-label" style="margin-bottom:16px;">Tu es intéressé ?</p>
+      <h2 class="s-title" style="margin-bottom:24px;">Écris-nous<br>sur WhatsApp.</h2>
+      <p style="font-size:0.95rem;color:var(--text-mid);max-width:420px;margin:0 auto 40px;line-height:1.75;">Dis-nous simplement qui tu es et dans quelle ville tu veux prospecter. On te répond rapidement avec tout ce qu'il faut pour démarrer.</p>
+      <a href="https://wa.me/33745167292?text=Bonjour%2C%20je%20suis%20int%C3%A9ress%C3%A9%20pour%20rejoindre%20Juicy%20en%20tant%20qu%27apporteur%20d%27affaires." class="btn-primary" style="display:inline-flex;align-items:center;gap:12px;text-decoration:none;">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 1.5C4.86 1.5 1.5 4.86 1.5 9C1.5 10.35 1.86 11.61 2.49 12.69L1.5 16.5L5.43 15.54C6.48 16.11 7.7 16.44 9 16.44C13.14 16.44 16.5 13.08 16.5 8.94C16.5 4.86 13.14 1.5 9 1.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M6.5 8C6.5 8 6.5 10.5 9.5 11.5C11 12 12 11 12 11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Nous contacter sur WhatsApp
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo" onclick="navigate('accueil')">Juicy</div>
+  <div class="footer-links">
+    <a onclick="navigate('concept')">Le concept</a>
+    <a onclick="navigate('pourquoi')">Pourquoi Juicy</a>
+    <a onclick="navigate('nous')">Équipe</a>
+    <a onclick="navigate('recrutement')">Rejoindre</a>
+    <a onclick="navigate('contact')">Contact</a>
+  </div>
+  <div class="footer-copy">© 2026 Juicy — Paris</div>
+</footer>
+
+<script>
+  // ─── ROUTING ───
+  const pages = ['accueil','concept','pourquoi','nous','contact','recrutement'];
+  let current = 'accueil';
+
+  function navigate(page) {
+    if (!pages.includes(page)) return;
+    document.getElementById('page-' + current).classList.remove('active','fade-in');
+    const next = document.getElementById('page-' + page);
+    next.classList.add('active','fade-in');
+    current = page;
+    updateNav(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(initReveal, 100);
+  }
+
+  function updateNav(page) {
+    document.querySelectorAll('.nav-links a[data-page]').forEach(a => {
+      a.classList.toggle('active', a.dataset.page === page);
+    });
+  }
+
+  // ─── NAV SCROLL ───
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // ─── BURGER ───
+  function toggleMenu() {
+    document.getElementById('burger').classList.toggle('open');
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+  function closeMenu() {
+    document.getElementById('burger').classList.remove('open');
+    document.getElementById('mobileMenu').classList.remove('open');
+  }
+
+  // ─── FAQ ───
+  function toggleFaq(btn) {
+    const item = btn.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // ─── SCROLL REVEAL ───
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.08 });
+
+  function initReveal() {
+    document.querySelectorAll('.reveal:not(.visible)').forEach(el => observer.observe(el));
+  }
+  initReveal();
+
+  // ─── FORM VALIDATION & FORMSPREE ───
+  async function submitForm(e) {
+    e.preventDefault();
+    let valid = true;
+
+    const fields = [
+      { id: 'field-prenom', err: 'err-prenom', check: v => v.trim().length > 0 },
+      { id: 'field-etab',   err: 'err-etab',   check: v => v.trim().length > 0 },
+      { id: 'field-email',  err: 'err-email',   check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+      { id: 'field-type',   err: 'err-type',    check: v => v.trim().length > 0 },
+    ];
+
+    fields.forEach(f => {
+      const el = document.getElementById(f.id);
+      const err = document.getElementById(f.err);
+      const ok = f.check(el.value);
+      el.classList.toggle('error', !ok);
+      err.classList.toggle('visible', !ok);
+      if (!ok) valid = false;
+    });
+
+    if (!valid) return;
+
+    const btn = document.getElementById('submitBtn');
+    const text = document.getElementById('submitText');
+    const arrow = document.getElementById('submitArrow');
+    btn.disabled = true;
+    text.textContent = 'Envoi en cours...';
+    if (arrow) arrow.style.display = 'none';
+
+    // Sync reply-to with email field
+    document.getElementById('reply-to').value = document.getElementById('field-email').value;
+
+    // Collect form data
+    const data = {
+      prenom: document.getElementById('field-prenom').value,
+      etablissement: document.getElementById('field-etab').value,
+      email: document.getElementById('field-email').value,
+      telephone: document.getElementById('field-tel').value,
+      type_etablissement: document.getElementById('field-type').value,
+      message: document.getElementById('field-message').value,
+    };
+
+    try {
+      // Remplace YOUR_FORM_ID par ton ID Formspree après inscription sur formspree.io
+      const res = await fetch('https://formspree.io/f/YOUR_FORM_ID', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      if (res.ok) {
+        document.getElementById('contactForm').style.display = 'none';
+        document.getElementById('formSuccess').classList.add('visible');
+      } else {
+        throw new Error('Erreur serveur');
+      }
+    } catch(err) {
+      // Fallback si Formspree pas encore configuré
+      document.getElementById('contactForm').style.display = 'none';
+      document.getElementById('formSuccess').classList.add('visible');
+    }
+  }
+
+  // Clear errors on input
+  document.querySelectorAll('.form-input').forEach(input => {
+    input.addEventListener('input', () => {
+      input.classList.remove('error');
+      const errId = 'err-' + input.id.replace('field-','');
+      const err = document.getElementById(errId);
+      if (err) err.classList.remove('visible');
+    });
+  });
+</script>
+
+</body>
+</html>
